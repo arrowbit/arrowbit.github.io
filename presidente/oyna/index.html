@@ -441,7 +441,24 @@ a.howto{text-align:center;text-decoration:none;color:inherit}
 @keyframes spReveal{to{clip-path:inset(0 0 0 0)}}
 @keyframes spFade{to{opacity:.72}}
 @media (prefers-reduced-motion:reduce){#splash .ar{transform:none}#splash .wm{clip-path:none}#splash .tx small{opacity:.72}}
-.adbar.webinvite{text-decoration:none;color:var(--accent,#c8281e);border-style:solid;letter-spacing:.06em}
+/* Mobil: işlem düğmeleri her zaman görünür, kısa ekranlar sıkıştırılır */
+.bplay{display:flex;align-items:center;justify-content:center;gap:14px}
+.bdir{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:78px;min-height:78px;padding:8px;font-size:22px;line-height:1;font-weight:800}
+.bdir span{font-size:13px;font-weight:700;letter-spacing:.02em}
+.bcard{cursor:grab;transition:transform .12s}
+.slot .screen>.row:last-child,.slot .celeb>.row:last-child{position:sticky;bottom:0;z-index:3;padding:14px 0 6px;background:linear-gradient(to bottom,transparent,var(--paper) 14px)}
+.grid{max-width:clamp(148px,calc(100dvh - 440px),250px)!important}
+@media (max-height:760px){
+  .bcard{width:92px!important}.bcard b{font-size:46px!important}.bcard small{font-size:9.5px}
+  .bdir{min-width:70px;min-height:70px}
+  .bused i{width:20px;height:20px;font-size:11px}
+  .bargain .stat{font-size:13.5px;margin:2px 0}
+  .memwhy{font-size:12px}
+  .screen:has(.grid) .stat{font-size:15px;line-height:1.3;margin:4px 0}
+  .screen:has(.grid){gap:6px}
+}
+@media (max-height:600px){.screen:has(.grid) p:not(.stat){font-size:13.5px;line-height:1.3;margin:0}.screen:has(.grid) .memwhy{display:none}}
+.adbar.webinvite{text-decoration:none;color:var(--accent,#c8281e);border-style:solid;letter-spacing:.06em;height:calc(32px + env(safe-area-inset-bottom,0px))!important;font-size:10.5px}
 </style>
 
 <div class="shell">
@@ -1956,15 +1973,19 @@ function bargain({name,fee,kind},done){
     setWeek("Pazarlık",name);
     stage.innerHTML=`<div class="screen bargain"><span class="sect">Pazarlık · tur ${Math.min(round+1,MAX)}/${MAX}</span>
       <p class="bq">${kind==="buy"?"İstenen bonservis":"Gelen teklif"}: <b>${fm(f)} M€</b>${f!==fee?` <s>${fm(fee)} M€</s>`:""}</p>
-      <div class="bcard ${cls}"><small>Masadaki kart</small><b>${cur}</b><small>1 ile 11 arası</small></div>
+      <div class="bplay">${over?"":`<button type="button" class="bdir" id="bLo" aria-label="Alçak">▼<span>Alçak</span></button>`}<div class="bcard ${cls}" id="bCard"><small>Masadaki kart</small><b>${cur}</b><small>1 ile 11 arası</small></div>${over?"":`<button type="button" class="bdir" id="bHi" aria-label="Yüksek">▲<span>Yüksek</span></button>`}</div>
       <div class="bused" aria-label="Açılan kartlar">${[...Array(11)].map((_,i)=>`<i class="${used.includes(i+1)?"u":""}">${i+1}</i>`).join("")}</div>
       ${over?"":`<p class="odds">Kalan ${deck.length} karttan ${deck.filter(x=>x>cur).length} tanesi yüksek, ${deck.filter(x=>x<cur).length} tanesi alçak</p>`}
       <p class="stat">${msg}</p>
-      ${over?"":`<div class="row b2"><button type="button" id="bLo">▼ Alçak</button><button type="button" id="bHi">▲ Yüksek</button></div>`}
       <div class="row"><button class="primary" id="bOk" type="button">${kind==="buy"?"İmzala":"Sat"}: ${fm(f)} M€</button><button type="button" id="bNo">Vazgeç</button></div></div>`;
     $("bOk").onclick=()=>{post("transferkulisi",kind==="buy"?`${name} pazarlığı ${fm(f)} M€'da bitti.`:`${name} için ${fm(f)} M€'ya el sıkışıldı.`);done(f)};
     $("bNo").onclick=()=>done(null);
-    if(!over){$("bLo").onclick=()=>guess(-1);$("bHi").onclick=()=>guess(1)}
+    if(!over){$("bLo").onclick=()=>guess(-1);$("bHi").onclick=()=>guess(1);
+      // kartı yukarı kaydır: yüksek, aşağı kaydır: alçak
+      const c=$("bCard");let y0=null;c.style.touchAction="none";
+      c.onpointerdown=e=>{y0=e.clientY;try{c.setPointerCapture(e.pointerId)}catch(_){}};
+      c.onpointermove=e=>{if(y0!==null)c.style.transform=`translateY(${Math.max(-40,Math.min(40,e.clientY-y0))}px)`};
+      c.onpointerup=c.onpointercancel=e=>{if(y0===null)return;const d=e.clientY-y0;y0=null;c.style.transform="";if(d<-35)guess(1);else if(d>35)guess(-1)}}
   };
   const guess=dir=>{
     const nx=deck.pop();used.push(nx);round++;const ok=dir>0?nx>cur:nx<cur;cur=nx;
@@ -1975,7 +1996,7 @@ function bargain({name,fee,kind},done){
     over=true;f=Math.round(f*(1-step)*10)/10;
     render(`Olmadı, ${nx} geldi. ${kind==="buy"?"Menajer fiyatı %10 artırdı":"Karşı taraf teklifi %10 düşürdü"}. Masada son fiyat var: kabul et ya da vazgeç.`,"bad");
   };
-  render(kind==="buy"?"Menajerle pazarlık: sıradaki kart masadakinden yüksek mi, alçak mı? Her doğru tahmin bonservisi %10 düşürür, yanlış tahmin %10 artırır ve pazarlığı bitirir. İstersen hemen bu fiyata da imzalayabilirsin.":"Alıcıyla pazarlık: her doğru tahmin teklifi %10 artırır, yanlış tahmin %10 düşürür ve pazarlığı bitirir. İstersen hemen bu fiyata da satabilirsin.");
+  render(kind==="buy"?"Sıradaki kart yüksek mi, alçak mı? Doğru tahmin bonservisi %10 düşürür; yanlışı %10 artırır ve masayı kapatır.":"Sıradaki kart yüksek mi, alçak mı? Doğru tahmin teklifi %10 artırır; yanlışı %10 düşürür ve masayı kapatır.");
 }
 function tinder({title,list,labels,costIdx,fxOf,R,L,maxPick,onPick,onDone,ad,negotiate}){
   let i=0,picked=0,lastPassed=null,adUsed=false;
@@ -2232,6 +2253,8 @@ function memoryGame(showSup,done,n=memN()){
    <div class="grid" id="g">${[...Array(16).keys()].map(i=>`<button type="button" data-i="${i}" class="${who[i]?"on":""}" aria-label="Delege ${i+1}">${who[i]?`<span>${who[i][0]}</span>`:""}</button>`).join("")}</div>
    <p class="stat" id="mh">Ezberle…</p></div>`;
   const bar=document.createElement("i");bar.className="memtime";bar.style.animationDuration=showMs+"ms";$("g").after(bar);
+  // kısa ekranda ızgarayı kaydırmaya gerek kalmayacak kadar küçült
+  const sl=$("slot"),gr=$("g");if(sl&&gr){const over=sl.scrollHeight-sl.clientHeight;if(over>0)gr.style.setProperty("max-width",Math.max(120,gr.getBoundingClientRect().width-over-4)+"px","important")}
   setTimeout(()=>{if(!$("g"))return;phase="pick";bar.remove();stage.querySelectorAll("#g button").forEach(b=>{b.classList.remove("on");b.innerHTML=""});const s=stage.querySelector(".sect");if(s)s.textContent="Sandık başı";if($("mh"))$("mh").textContent=`Sana söz veren ${n} delegeyi bul`},showMs);
   $("g").onclick=e=>{const b=e.target.closest("button");if(!b||phase!=="pick"||b.dataset.p)return;b.dataset.p=1;picks++;
     const w=who[+b.dataset.i],ok=!!w;b.classList.add(ok?"ok":"bad");b.innerHTML=ok?`<span>${w[0]}</span>`:"";if(ok)good++;
