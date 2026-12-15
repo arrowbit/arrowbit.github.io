@@ -1,4 +1,3 @@
-Presidente ses dosyaları / audio credits
-- menu.mp3: "Happy Dance" — HoliznaCC0 (CC0 1.0), via Alvana Audio library
-- page, slide, stamp, coins, register, coindrop, shutter, ping, achieve, right, wrong, click, swish, levelup:
-  CC0 1.0 sound effects (Kenney and OpenGameArt contributors), via Alvana Audio library (github.com/seyedpouramir/alvana-audio)
+Presidente — audio credits / ses kaynakları
+Music (CC0 1.0, HoliznaCC0): m1 "Happy Dance", m2 "Make Money", m3 "Back In The 80s", m4 "Love Love Love", m5 "Sleep" — via Alvana Audio library (github.com/seyedpouramir/alvana-audio)
+Sound effects (CC0 1.0): Kenney (kenney.nl), artisticdude (OpenGameArt), Alvana Audio synthesized set
