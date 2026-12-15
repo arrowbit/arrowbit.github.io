@@ -1,3 +1,0 @@
-Presidente — audio credits / ses kaynakları
-Music (CC0 1.0, HoliznaCC0): m1 "Happy Dance", m2 "Make Money", m3 "Back In The 80s", m4 "Love Love Love", m5 "Sleep" — via Alvana Audio library (github.com/seyedpouramir/alvana-audio)
-Sound effects (CC0 1.0): Kenney (kenney.nl), artisticdude (OpenGameArt), Alvana Audio synthesized set
