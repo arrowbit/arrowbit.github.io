@@ -1292,7 +1292,7 @@ function takeManset(){
   st.mq=st.mq.filter(x=>totalWeeks()-x.at<=3);if(!st.mq.length)return null;
   st.mq.sort((a,b)=>b.p-a.p||b.at-a.at);const x=st.mq.shift();st.mq=[];st.lastManset=totalWeeks();return x;
 }
-function showManset(x,go){
+function showManset(x,go){sfx("print");
   const m=MANSET[x.type],v=x.vars,head=mansetFill(pick(m.h),v),deck=mansetFill(pick(m.d),v);
   st.issue=(st.issue||0)+1;if(st.issue>=10)achieve("kapak");
   (st.mansets=st.mansets||[]).unshift({head,kick:m.kick,s:st.season,w:st.week,p:m.p});st.mansets=st.mansets.slice(0,40);
@@ -1504,7 +1504,7 @@ function playWeek(){
   if(fav&&r==="M"&&Math.random()<.35)post("BogazliRuh34",pick([T("Hakemler yine bizi yaktı, hocamız haklıydı! #HocamızaDokunmayın"),T("Sonuç önemli değil, hocamızın arkasındayız ✊ #HocamızaDokunmayın"),T("Bu takımı tek başına taşıyor, yönetim hocamıza destek olsun #HocamızaDokunmayın")]));
   const mn=$("mini");mn.classList.remove("flash");void mn.offsetWidth;mn.classList.add("flash");
   if(opp.n===RIVAL)post("FutbolMuhabiri",T("DERBİ: {0} {1}-{2} {3}. {4}",[CLUBS[st.club].name,f,a,opp.n,r==="G"?T("Şehir bizim!"):r==="M"?T("Tribünlerde sessizlik."):T("Kazanan yok.")]));
-  humourWeek(r);
+  humourWeek(r);sfx(r==="G"?"cheer":r==="M"?"groan":"draw");
   renderMini();renderNav();
   {const sk=`${CLUBS[st.club].name} ${f}–${a} ${opp.n}`;
    if(opp.n===RIVAL){st.derbySeason=(st.derbySeason||[]).concat(r);queueManset("derby"+r,{skor:sk});st.derbyStreak=r==="G"?(st.derbyStreak||0)+1:0;if(r==="G")st.derbyWins=(st.derbyWins||0)+1;if(st.derbyStreak>=3)achieve("derbikral")}
@@ -1785,7 +1785,7 @@ function swipeCard(html,{L,R,fxL,fxR,onChoose,tag,tagClass,keepActions,onShow,mo
   const card=$("card");let x0=0,y0=0,dx=0,down=false,lastX=0,lastT=0,vx=0;const cl=card.querySelector(".choice.l"),cr=card.querySelector(".choice.r");
   const th=()=>Math.min(80,card.offsetWidth*.25);
   ctx={fxL,fxR,go(side){if(card.dataset.done)return;card.dataset.done=1;ctx=null;if(st)st.hintDone=true;preview(null);bl.classList.remove("lit");br.classList.remove("lit");
-    card.classList.remove("hint");card.classList.add("fly");card.style.transform=T("translateX({0}%) rotate({1}deg)",[side*140,side*25]);card.style.opacity=0;
+    card.classList.remove("hint");card.classList.add("fly");sfx("swipe");card.style.transform=T("translateX({0}%) rotate({1}deg)",[side*140,side*25]);card.style.opacity=0;
     setTimeout(()=>onChoose(side),330)}};
   // kaydırma ipucu: ilk birkaç kartta kart hafifçe sallanır
   if(st&&!st.hintDone)setTimeout(()=>{if(!card.dataset.done&&!down&&!cmOpen)card.classList.add("hint")},700);
@@ -1849,7 +1849,7 @@ function startGame(club,test,ptype,daily){
       promises:{},plog:[],second:null,mainM:null,offerAt:0,pendingOffer:false,test:!!test,last:null,cd:{},rel:{},euro:null,derbyWins:0,bestPos:99,pk:0,pb:0,euroNext:false,derbyStreak:0,league:null,form:[],lastRes:null,curCard:null,seasonSeen:{},seenN:{},ledger:{wages:0,income:0},tactic:null,rumor:null,rumorAt:4,reveals:[],answered:{},squad:SQUAD0.map(p=>({...p}))};
   unread=0;$("menuView").hidden=true;$("gameView").hidden=false;$("feed").hidden=false;setTab("g");
   st.ptype=ptype||"klasik";if(daily){st.daily=daily;st.rng=rngS}{const m=PTYPES[st.ptype].mod;KEYS.forEach(k=>{if(m[k])st[k]=clamp(st[k]+m[k])})}
-  renderMeters();renderFeed();initLeague();noteClub();
+  renderMeters();renderFeed();initLeague();noteClub();if(AU.ctx)musicKick();
   post("FutbolMuhabiri",T("{0}'da yeni dönem başladı. İlk iş: teknik direktör seçimi.",[c.name]));
   chat([[T("Kemal"),T("Yeni başkan geldi beyler!")],[T("Cenk"),T("Bir öncekine de böyle sevinmiştik")],[T("Tuğrul"),T("Bu sefer farklı, proje var")],[T("Berk"),T("Hangi proje 😂")]]);
   if(test)return;
@@ -2251,7 +2251,7 @@ function transferBoard({title,list,maxPick,onPick,onDone,negotiate,fxOf}){
       <div class="row"><button type="button" class="primary" id="tbDone">${T("Pencereyi kapat")}</button></div></div>`;
     stage.querySelectorAll(".tb-f button").forEach(b=>b.onclick=()=>{filter=b.dataset.k;draw()});
     stage.querySelectorAll(".tb-flip").forEach(b=>b.onclick=()=>{const p=list[+b.dataset.f];if(cash()<SCOUT_COST)return;
-      apply(scale({k:-SCOUT_COST/MONEY*2}));p.hidden=0;if(p.wonder)achieve("gizliCevher");post("transferkulisi",T("Gözlemci kartı açtı: {0}. #TransferKulisi",[p.name]));burst("scout",2);draw()});
+      apply(scale({k:-SCOUT_COST/MONEY*2}));p.hidden=0;sfx("flip");if(p.wonder)achieve("gizliCevher");post("transferkulisi",T("Gözlemci kartı açtı: {0}. #TransferKulisi",[p.name]));burst("scout",2);draw()});
     stage.querySelectorAll("button.tb-c").forEach(b=>b.onclick=()=>detail(+b.dataset.i));
     $("tbDone").onclick=()=>onDone(picked);
   };
@@ -2268,7 +2268,7 @@ function transferWindow(after,title=T("Transfer dönemi"),opt={}){
   transferBoard({title,list,fxOf:p=>{const[b,y,f,po]=p.st;return{k:-p.fee/MONEY*2,s:(y+f-5)*2,t:(po-2)*3}},maxPick:opt.max||2,
     negotiate:(p,fx,cb)=>bargain({name:p.name,fee:p.fee,kind:"buy"},f=>{if(f===null)return cb(null);p.fee=f;cb({...fx,k:-f/MONEY*2})}),
     onPick:p=>{st.squad.push({name:p.name,note:p.note,val:Math.max(1,Math.round(p.fee/1.25)),rat:Math.round((p.st[1]+p.st[2])/2),pop:p.st[3],young:p.type==="young"?1:0,pot:p.pot||0,foreign:p.foreign||0,wage:PWAGE[p.wonder?"wonder":p.type]||.1});st.signedSeason=(st.signedSeason||0)+1;
-      post("transferkulisi",T("RESMİ: {0} imzayı attı! {1}✍️ #TransferKulisi",[p.name,p.type==="star"?T("Yılın transferi. "):""]));burst("sign",3);tayfa("transfer");if(!opt.quiet&&Math.random()<.5)post("kaynaklarimsoyluyor",T("Söylemiştim 😎 (başka birini söylemiştim ama olsun)"));if(p.type==="star"){achieve("yilinTransferi");queueManset("yildizGeldi",{oyuncu:p.name,bedel:eur(p.fee.toLocaleString(LOC_,{maximumFractionDigits:1}))})}trimSquad()},
+      sfx("sign");post("transferkulisi",T("RESMİ: {0} imzayı attı! {1}✍️ #TransferKulisi",[p.name,p.type==="star"?T("Yılın transferi. "):""]));burst("sign",3);tayfa("transfer");if(!opt.quiet&&Math.random()<.5)post("kaynaklarimsoyluyor",T("Söylemiştim 😎 (başka birini söylemiştim ama olsun)"));if(p.type==="star"){achieve("yilinTransferi");queueManset("yildizGeldi",{oyuncu:p.name,bedel:eur(p.fee.toLocaleString(LOC_,{maximumFractionDigits:1}))})}trimSquad()},
     onDone:n=>{if(!n&&!opt.quiet)post("tribunsesi",T("Transfer dönemi kapandı, tek imza yok. Klasik."));after()}});
 }
 
@@ -2289,7 +2289,7 @@ function confetti(colors,ms=4600){
     if(el<ms)requestAnimationFrame(tick);else cv.remove()};
   requestAnimationFrame(tick);
 }
-function celebrate(kind,go){
+function celebrate(kind,go){sfx("fanfare");setTimeout(()=>sfx("cheer"),500);
   setButtons(null);ctx=null;
   const C=CLUBS[st.club],cup=kind==="euro"?euroCup()||EURO_CUPS.small:null,us=st.league&&st.league.find(t=>t.us);
   const nT=kind==="euro"?(st.euroTitles||1):(st.titles||1);
@@ -2567,7 +2567,7 @@ function kongre(){
 }
 
 /* ---------- Son ---------- */
-function ending(id){
+function ending(id){sfx("whistle");
   if(!st.test)clearRun();
   if(st.act!=="main"){st.act="main";if(st.mainM)KEYS.forEach(k=>st[k]=st.mainM[k])}
   ctx=null;setButtons(null);preview(null);
@@ -2703,7 +2703,7 @@ async function recommend(){
 function autosave(){if(!st||st.test)return;try{const o={...st,curCardId:st.curCard&&st.curCard.id,curCard:null};localStorage.setItem("baskan-run",JSON.stringify(o))}catch(e){}}
 function loadRun(){try{return JSON.parse(localStorage.getItem("baskan-run")||"null")}catch(e){return null}}
 function clearRun(){try{localStorage.removeItem("baskan-run")}catch(e){}}
-function resume(){const _r=loadRun();if(_r&&_r.daily&&_r.rng!=null)useSeed(_r.rng);
+function resume(){setTimeout(()=>{if(AU.ctx)musicKick()},0);const _r=loadRun();if(_r&&_r.daily&&_r.rng!=null)useSeed(_r.rng);
   const o=loadRun();if(!o)return menu();
   st=o;st.curCard=CARDS.find(c=>c.id===o.curCardId)||SEC_CARDS.find(c=>c.id===o.curCardId)||null;delete st.curCardId;
   if(st.euro&&!st.euro.group)st.euro=null;if(st.euroNext===true)st.euroNext="small";
@@ -2832,6 +2832,56 @@ document.addEventListener("keydown",e=>{
   addEventListener("mousemove",()=>document.body.classList.remove("padnav"));
 })();
 
+
+/* ===================== SES: Web Audio ile üretilen efektler ve müzik (ses dosyası yok) ===================== */
+const AU={ctx:null,sfx:null,mus:null,noise:null,musicOn:false,musTimer:0,amb:null};
+function auInit(){
+  if(AU.ctx)return AU.ctx;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+  try{AU.ctx=new C()}catch(e){return null}
+  const c=AU.ctx,cp=c.createDynamicsCompressor(),mg=c.createGain();cp.threshold.value=-14;cp.ratio.value=4;mg.gain.value=2.4;mg.connect(cp).connect(c.destination);AU.sfx=c.createGain();AU.mus=c.createGain();AU.sfx.connect(mg);AU.mus.connect(mg);auVol();
+  const n=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU.noise=n;
+  return c;
+}
+function auVol(){if(!AU.ctx)return;const sv=(save.set?save.set.sfx:80)/100,mv=(save.set?save.set.music:60)/100;AU.sfx.gain.value=sv*sv*.9;AU.mus.gain.value=mv*mv*.5}
+function tone(f,t0,dur,{type="sine",g=.3,f2=null,a=.005,dest=null}={}){const c=AU.ctx,o=c.createOscillator(),v=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur);
+  v.gain.setValueAtTime(0,t0);v.gain.linearRampToValueAtTime(g,t0+a);v.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(v).connect(dest||AU.sfx);o.start(t0);o.stop(t0+dur+.05);return o}
+function noise(t0,dur,{f=1000,q=1,f2=null,type="bandpass",g=.3,a=.01,dest=null}={}){const c=AU.ctx,src=c.createBufferSource(),bq=c.createBiquadFilter(),v=c.createGain();src.buffer=AU.noise;src.loop=true;bq.type=type;bq.frequency.setValueAtTime(f,t0);if(f2)bq.frequency.exponentialRampToValueAtTime(f2,t0+dur);bq.Q.value=q;
+  v.gain.setValueAtTime(0,t0);v.gain.linearRampToValueAtTime(g,t0+a);v.gain.exponentialRampToValueAtTime(.0001,t0+dur);src.connect(bq).connect(v).connect(dest||AU.sfx);src.start(t0,Math.random());src.stop(t0+dur+.05)}
+const SFX={
+  swipe:t=>noise(t,.22,{f:1800,f2:380,q:.8,g:.22}),
+  click:t=>tone(2100,t,.03,{type:"square",g:.06}),
+  print:t=>{for(let i=0;i<7;i++)noise(t+i*.075,.05,{f:2600,q:2,g:.16});noise(t,.6,{f:300,type:"lowpass",g:.08})},
+  cheer:t=>{noise(t,1.6,{f:900,f2:1300,q:.5,g:.25,a:.25});noise(t+.1,1.3,{f:2200,q:.7,g:.08,a:.3})},
+  groan:t=>noise(t,1.2,{f:700,f2:260,q:.7,g:.22,a:.15}),
+  draw:t=>noise(t,.8,{f:600,q:.6,g:.12,a:.2}),
+  whistle:t=>{[0,.32].forEach(d=>{const o=tone(2950,t+d,d?.6:.22,{g:.13,a:.01});const l=AU.ctx.createOscillator(),lg=AU.ctx.createGain();l.frequency.value=34;lg.gain.value=90;l.connect(lg).connect(o.frequency);l.start(t+d);l.stop(t+d+.7)})},
+  coinUp:t=>{tone(1318,t,.12,{type:"triangle",g:.16});tone(1760,t+.07,.22,{type:"triangle",g:.16})},
+  coinDown:t=>{tone(523,t,.14,{type:"triangle",g:.14,f2:392})},
+  sign:t=>{for(let i=0;i<6;i++)noise(t+i*.06+Math.random()*.03,.05,{f:3200+Math.random()*1500,q:3,g:.09})},
+  fanfare:t=>{[523,659,784,1047].forEach((f,i)=>{tone(f,t+i*.13,.35,{type:"sawtooth",g:.07});tone(f/2,t+i*.13,.35,{type:"triangle",g:.08})});tone(1047,t+.55,.9,{type:"sawtooth",g:.06});tone(784,t+.55,.9,{type:"triangle",g:.07})},
+  flip:t=>{noise(t,.12,{f:2400,f2:900,q:1,g:.18});tone(660,t+.05,.08,{type:"triangle",g:.06})},
+};
+function sfx(name){try{if(!save.set||save.set.sfx<=0)return;const c=auInit();if(!c||!SFX[name])return;if(c.state==="suspended")c.resume();SFX[name](c.currentTime+.01)}catch(e){}}
+function sfxPreview(k){auInit();auVol();if(k==="sfx")sfx("coinUp");if(k==="music")musicKick()}
+/* müzik: menüde kısa bir döngü (4 akor, bas + yumuşak akor + hafif zil), maçta uzaktan gelen tribün uğultusu */
+const PROG=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],BPM=92;
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function musicBar(t,bar){const ch=PROG[bar%4],beat=60/BPM,c=AU.ctx;
+  ch.forEach(m=>{const o=c.createOscillator(),f=c.createBiquadFilter(),v=c.createGain();o.type="sawtooth";o.frequency.value=mtof(m);f.type="lowpass";f.frequency.value=900;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.05,t+.4);v.gain.setValueAtTime(.05,t+beat*3.4);v.gain.linearRampToValueAtTime(0,t+beat*4);o.connect(f).connect(v).connect(AU.mus);o.start(t);o.stop(t+beat*4+.05)});
+  [0,2].forEach((b,i)=>tone(mtof(ch[0]-24+(i?7:0)),t+b*beat,beat*1.8,{type:"triangle",g:.22,a:.01,dest:AU.mus}));
+  for(let i=0;i<8;i++)noise(t+i*beat/2,.04,{f:8000,type:"highpass",g:i%2?.025:.04,dest:AU.mus});
+  [0,1.5,3].forEach(b=>tone(mtof(ch[(bar+b*2|0)%3]+12),t+b*beat,beat*.9,{type:"triangle",g:.05,dest:AU.mus}));
+}
+function musicStart(){if(AU.musicOn||!save.set||save.set.music<=0)return;const c=auInit();if(!c)return;if(c.state==="suspended")c.resume();AU.musicOn=true;
+  let bar=0,next=c.currentTime+.1;const beat=60/BPM;const sched=()=>{if(!AU.musicOn)return;while(next<c.currentTime+1.2){musicBar(next,bar++);next+=beat*4}AU.musTimer=setTimeout(sched,400)};sched()}
+function musicStop(){AU.musicOn=false;clearTimeout(AU.musTimer)}
+function ambStart(){if(AU.amb||!save.set||save.set.music<=0)return;const c=auInit();if(!c)return;const src=c.createBufferSource(),f=c.createBiquadFilter(),v=c.createGain();src.buffer=AU.noise;src.loop=true;f.type="lowpass";f.frequency.value=520;v.gain.value=.05;src.connect(f).connect(v).connect(AU.mus);src.start();AU.amb={src,v}}
+function ambStop(){if(AU.amb){try{AU.amb.src.stop()}catch(e){}AU.amb=null}}
+function musicKick(){if(!$("menuView").hidden){ambStop();musicStart()}else{musicStop();ambStart()}if(save.set&&save.set.music<=0){musicStop();ambStop()}}
+// tarayıcılar ses için ilk tıklamayı bekler
+["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>{if(!AU.ctx){auInit();musicKick()}},{once:false,passive:true}));
+document.addEventListener("click",e=>{if(e.target.closest("button,a"))sfx("click")});
+
 /* ===================== THEME ===================== */
 function syncThemeIcon(){const b=$("thmTop");if(b)b.textContent=curTheme()==="dark"?"☀":"☾"}
 function curTheme(){const a=document.documentElement.dataset.theme;if(a)return a;return window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
@@ -2844,7 +2894,7 @@ syncThemeIcon();
 
 /* ===================== AYARLAR ===================== */
 save.set=Object.assign({arrows:"lean",anim:"normal",ui:100,music:60,sfx:80},save.set||{});
-function applySettings(){const b=document.body;b.classList.toggle("anim-fast",save.set.anim==="fast");b.classList.toggle("anim-off",save.set.anim==="off");if(typeof pcScale==="function")pcScale()}
+function applySettings(){if(typeof auVol==="function"){auVol();if(AU.ctx)musicKick()}const b=document.body;b.classList.toggle("anim-fast",save.set.anim==="fast");b.classList.toggle("anim-off",save.set.anim==="off");if(typeof pcScale==="function")pcScale()}
 function setTheme(v){try{if(v==="system"){delete document.documentElement.dataset.theme;localStorage.removeItem("baskan-theme")}else{document.documentElement.dataset.theme=v;localStorage.setItem("baskan-theme",v)}}catch(e){}syncThemeIcon()}
 function isFull(){return window.PRES_DESKTOP&&window.PRES_DESKTOP.isFullscreen?window.PRES_DESKTOP.isFullscreen():!!document.fullscreenElement}
 function setFull(on){try{if(window.PRES_DESKTOP&&window.PRES_DESKTOP.setFullscreen)return window.PRES_DESKTOP.setFullscreen(on);if(on)document.documentElement.requestFullscreen();else if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
@@ -2925,7 +2975,7 @@ function bindDaily(root){const g=root.querySelector("#dailyGo");if(g)g.onclick=s
 function unlocked(id){if(id==="atlas")return save.seasonDone;if(id==="dagli")return Object.keys(save.endings).length>=3;return true}
 try{if(/test/.test(location.hash))document.body.classList.add("testmode")}catch(e){} // test kısayolları sadece adresin sonuna #test eklenince görünür
 function menu(){
-  dropSeed();ctx=null;st=null;closeSheet();nav="masa";$("tov").hidden=true;$("mini").hidden=true;$("gameView").hidden=true;$("menuView").hidden=false;$("feed").hidden=true;$("feed").classList.remove("open");
+  dropSeed();setTimeout(()=>{if(AU.ctx)musicKick()},0);ctx=null;st=null;closeSheet();nav="masa";$("tov").hidden=true;$("mini").hidden=true;$("gameView").hidden=true;$("menuView").hidden=false;$("feed").hidden=true;$("feed").classList.remove("open");
   const n=Object.keys(save.endings).length,tot=Object.keys(ENDS).length,na=Object.keys(save.ach).length;
   $("menuView").innerHTML=T("<div class=\"cover\"><small><span>Sayı {0}</span>{1}<span>Futbol yönetimi dergisi</span></small><div class=\"logo\" lang=\"en\">Presidente</div>\n   <div class=\"coverline\"><b>Kapak</b>Kasayı, tribünü, yönetimi ve sahayı aynı anda ayakta tutabilir misin?</div></div>\n  {2}\n  <span class=\"sect\">{3}</span>\n  <div class=\"clubs\">{4}</div>\n  <button type=\"button\" class=\"soon\" disabled aria-disabled=\"true\"><span class=\"sect\">Arkadaşlarla lig</span><b>Çok oyunculu</b><small>Aynı ligde arkadaşlarınla yarış, yıldızlarınız için birbirinize teklif gönderin.</small><em>Yakında</em></button>\n  <span class=\"sect\">Başarımlar · {5}/{6}</span>\n  <div class=\"badges\">{7}</div>\n  <span class=\"sect\">Başkanlık albümü · {8}/{9} son</span>\n  <div class=\"album\">{10}</div>\n  <button type=\"button\" class=\"howto\" id=\"howBtn\">Nasıl oynanır? Eğitimi yeniden göster</button>\n  <button type=\"button\" class=\"howto\" id=\"recBtn\">Arkadaşına öner</button>\n  {11}\n  {12}\n  <span class=\"sect testonly\">Test kısayolları (prototip)</span>\n  <div class=\"row testonly\"><button type=\"button\" id=\"tK\">Kongre</button><button type=\"button\" id=\"tS\">Sezon sonu</button><button type=\"button\" id=\"tT\">Transfer</button><button type=\"button\" id=\"t2\">2. kulüp teklifi</button></div>\n  <p class=\"stat\" style=\"text-align:center;font-size:12px\">Sürüm 1.0 · ilerlemen bu cihazda saklanır</p>",[n+na+1,thmBtn(),(()=>{const r=loadRun();return r?T("<button type=\"button\" class=\"resume\" id=\"resumeBtn\"><span class=\"sect\">Kaldığın yerden devam</span><b>{0}</b><small>{1}. sezon, {2}. hafta · Kasa {3} M€</small><em class=\"play\">▶ Devam et</em></button>",[CLUBS[r.club].name,r.season,r.week,Math.round(r.k*MONEY)])
     :T("<button type=\"button\" class=\"startbig\" id=\"startBig\"><b>▶ Başkanlığa başla</b><small>Boğazspor ile ilk kariyerin · 2 dakikalık eğitim</small></button>")})(),loadRun()?T("Ya da yeni kariyer: kulübünü seç"):T("Ya da kulübünü seç"),Object.entries(CLUBS).map(([id,c])=>{const u=unlocked(id);return `<button class="cl" type="button" data-c="${id}" ${u?"":"disabled"}><span class="crest" style="background:${c.c1};color:${c.c2==="#2a2a2a"?"#fbfaf7":c.c2}">${c.short}</span><span><b>${c.name}</b><small>${u?c.tag+(save.best[id]?T(" · Rekor {0} hafta",[save.best[id]]):""):"🔒 "+c.lock}</small></span><span class="go">${u?T("Başla →"):""}</span></button>`}).join(""),na,Object.keys(ACH).length,Object.entries(ACH).map(([id,a])=>`<div class="bd ${save.ach[id]?"":"locked"}"><i>${save.ach[id]?a[2]:"?"}</i><span><b>${a[0]}</b><small>${a[1]}</small></span></div>`).join(""),n,tot,Object.entries(ENDS).map(([id,e],i)=>{const g=save.endings[id],r=((i*37)%5-2)*.6;
